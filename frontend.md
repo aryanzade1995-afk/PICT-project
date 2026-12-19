@@ -4,6 +4,8 @@
 
 ## First walkthrough
 
+Begin on Overview. Step through Victim → Bank A → Bank B → Bank C → Cash-out in the fictional narrator view. Select Bank B's perspective to isolate its two incident legs. Switch to model exchange to distinguish local records from the simulated model contribution. Continue with the case review flow.
+
 Open Alder Bank at ten review slots. Trace A14 across the cutoff and inspect A10, the case it displaced. Increase the budget to twenty and verify that the gain disappears. Reveal the retrospective labels, switch to the regression fixture and explain the loss. Inspect a simulated training round, disconnect a bank and retry. Return to the queue with the previous checkpoint intact.
 
 ## Build order and acceptance checks
@@ -31,3 +33,16 @@ Open Alder Bank at ten review slots. Trace A14 across the cutoff and inspect A10
 ## Delivery
 
 Push this plan before creating application source. Then commit the working frontend and test instructions to the same repository. Keep generated dependencies, build output and private data out of Git. The acceptance evidence will describe actual checks and remaining limitations. Any future backend work starts separately after the frontend milestone.
+
+## Interactive Three.js milestone
+
+| Step | Interface and interaction | Acceptance check |
+|---|---|---|
+| 1 | Create a dark overview with meaningful connectivity, shared candidate and privacy status cards, retaining the analyst workspace for case review | All numbers correspond to simulation state; privacy is explicitly unmeasured. |
+| 2 | Render banks, victim, cash-out and coordinator as procedural Three.js geometry; use a subtle pointer-responsive camera and light | Scene works locally without texture, asset or CDN downloads. Pointer effect is independent of the reference site. |
+| 3 | Add mule-chain playback, pause, forward, reset and entity selection; show incident legs with fictional INR amounts | Each bank observes its own links; the full chain is explicitly a narrator-only teaching view. |
+| 4 | Add model exchange mode wired to existing federation state | Online, offline, aborted and published candidate states agree with the existing round controls. No claimed training or protected network messages. |
+| 5 | Add keyboard-operable node labels, responsive phone controls, reduced motion and a non-WebGL interactive fallback | Selection and playback remain usable without WebGL. Observe the viewport and release geometry, materials, observers and animations on teardown. |
+| 6 | Validate the production build, test graph visibility and round behavior, and run browser tests at varied viewport widths | Capture real screenshots and preserve the established privacy and review workflow. |
+
+Implementation uses React and TypeScript throughout, with the official Three.js r160 MIT-licensed module vendored locally. The 3D scene is a functional illustration of the problem and solution. Train/test evaluation, differential privacy accounting, membership-inference measurements, real datasets and deployment remain later milestones.

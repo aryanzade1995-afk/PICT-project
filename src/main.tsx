@@ -4,11 +4,15 @@ import { HashRouter, NavLink, Navigate, Route, Routes, useLocation, useNavigate 
 import { Activity, BookOpen, ChevronDown, ChevronRight, ChevronsUpDown, CircleHelp, FlaskConical, Landmark, Layers, Menu, Network, PanelLeft, RotateCcw, ShieldCheck } from 'lucide-react'
 import { banks, initial, reducer, type Scope } from './model'
 import { Investigation } from './Investigation'
+import { Overview } from './Overview'
+import { LayoutDashboard } from 'lucide-react'
 import { Federation, Patterns, Privacy, Evidence } from './Network'
 import { Context, Modal } from './ui'
 import './style.css'
+import './mission.css'
 
 const pages = [
+  ['overview','Overview',LayoutDashboard],
   ['investigate','Investigation',Layers],['network','Federation',Network],
   ['patterns','Patterns',Activity],['privacy','Privacy',ShieldCheck],
   ['evidence','Evidence',BookOpen]
@@ -22,7 +26,7 @@ function Workspace(){
   const {pathname}=useLocation()
   const go=useNavigate()
   const operator=s.scope==='Consortium'
-  const page=pages.find(([key])=>pathname.startsWith('/'+key))??pages[0]
+  const page=pages.find(([key])=>pathname.startsWith('/'+key))??(pathname.startsWith('/cases')?pages[1]:pages[0])
   useEffect(()=>{document.title=page[1]+' · Accord';window.scrollTo(0,0)},[page])
   useEffect(()=>{
     if(!s.running)return
@@ -38,7 +42,7 @@ function Workspace(){
   const rail=<>
     <div className="brand"><img src="./accord.svg" alt=""/><span>Accord</span></div>
     <div className="railSection">Workspace</div>
-    <nav>{pages.map(([key,label,Icon],i)=>operator&&!i?null:
+    <nav>{pages.map(([key,label,Icon])=>operator&&key==='investigate'?null:
       <NavLink key={key} aria-label={label} title={label} className={()=>page[0]===key?'navActive':''} to={'/'+key} onClick={close}>
         <Icon/><span>{label}</span>
       </NavLink>)}</nav>
@@ -60,7 +64,7 @@ function Workspace(){
     </div>
   </>
   return <Context.Provider value={{s,send}}>
-    <div className={'app '+(compact?'compact':'')}>
+    <div className={'app '+(compact?'compact':'')+(page[0]==='overview'?' missionApp':'')}>
       <aside className="rail">{rail}</aside>
       <div className="body">
         <header>
@@ -78,6 +82,8 @@ function Workspace(){
           </div>
         </header>
         <main key={session}><Routes>
+          <Route path="/overview" element={<Overview/>}/>
+          <Route path="/" element={<Navigate replace to="/overview"/>}/>
           {!operator&&<Route path="/investigate" element={<Investigation key={s.scope}/>}/>}
           {!operator&&<Route path="/cases/:id" element={<Investigation key={s.scope}/>}/>}
           <Route path="/network" element={<Federation/>}/>

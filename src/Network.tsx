@@ -1,47 +1,24 @@
-import { useEffect, useRef, type PointerEvent } from 'react'
-import { Activity as ActivityIcon, ArrowRight, Check, CircleAlert, Database, ExternalLink, Landmark, LockKeyhole, Pause, Play, RotateCcw, Server, ShieldCheck, SkipForward, WifiOff } from 'lucide-react'
+import { useState } from 'react'
+import { Activity as ActivityIcon, ArrowRight, Check, CircleAlert, Database, ExternalLink, Landmark, LockKeyhole, Pause, Play, RotateCcw, ShieldCheck, SkipForward, WifiOff } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { banks, steps, trend, trends } from './model'
 import { useApp } from './ui'
+import { SceneCanvas } from './SceneCanvas'
 
 function Title({title,sub}:{title:string,sub:string}){
   return <div className="heading"><div><h1>{title}</h1><p>{sub}</p></div></div>
 }
 function Diagram(){
   const {s,send}=useApp()
-  const frame=useRef(0)
-  const halo=useRef<HTMLDivElement>(null)
-  const target=useRef([0,0])
-  useEffect(()=>()=>cancelAnimationFrame(frame.current),[])
-  function point(e:PointerEvent<HTMLDivElement>){
-    if(e.pointerType!=='mouse'||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return
-    const rect=e.currentTarget.getBoundingClientRect()
-    target.current=[e.clientX-rect.left,e.clientY-rect.top]
-    if(!frame.current)frame.current=requestAnimationFrame(()=>{
-      if(halo.current)halo.current.style.transform='translate('+target.current[0]+'px,'+target.current[1]+'px)'
-      frame.current=0
-    })
-  }
-  return <div className="diagram" onPointerMove={point}>
-    <div ref={halo} className="halo"/>
-    <svg aria-hidden="true" viewBox="0 0 600 300" preserveAspectRatio="none">
-      {banks.map((b,i)=>{
-        const d='M110 '+(57+i*93)+' C305 '+(57+i*93)+' 305 150 480 150'
-        return <g key={b}><path d={d} stroke={s.online.includes(b)?'#4fd6bd':'#697e8d'} strokeDasharray={s.online.includes(b)?'':'5 6'} fill="none" vectorEffect="non-scaling-stroke" strokeWidth="2"/>
-          {s.online.includes(b)&&[2,3,4].includes(s.stage)&&!s.failed&&<circle key={s.round+'-'+s.stage} r="4" fill="#8dfde3">
-            <animateMotion dur="1s" path={d} keyPoints={s.stage===4?'1;0':'0;1'} keyTimes="0;1" calcMode="linear"/>
-          </circle>}
-        </g>
-      })}
-    </svg>
-    {banks.map((b,i)=><button key={b} className="bankNode" style={{top:(19+31*i)+'%'}} aria-pressed={s.online.includes(b)}
-      aria-label={(s.online.includes(b)?'Disconnect ':'Reconnect ')+b} onClick={()=>send({type:'connection',bank:b})}>
-      {s.online.includes(b)?<Landmark/>:<WifiOff/>}<span>{b}<small>{s.online.includes(b)?'Online':'Offline'}</small></span>
-    </button>)}
-    <div className="server"><Server/><strong>Coordinator</strong><small>Candidate v{s.published}</small></div>
+  const [active,setActive]=useState(3)
+  return <div className="federationScene">
+    <SceneCanvas mode="federation" observer="all" active={active} progress={0} playing={s.running} stage={s.stage} online={banks.map(b=>s.online.includes(b))} failed={s.failed} onSelect={setActive}/>
+    <div className="connectionControls">
+      {banks.map(b=><button key={b} className="secondary" aria-pressed={s.online.includes(b)} aria-label={(s.online.includes(b)?'Disconnect ':'Reconnect ')+b} onClick={()=>send({type:'connection',bank:b})}>{s.online.includes(b)?<Landmark/>:<WifiOff/>}{b}<span className={'dot '+(s.online.includes(b)?'':'amber')}/></button>)}
+    </div>
+    <p><span>Candidate v{s.published}</span> · {active===3?'Coordinator selected':banks[active]+' selected'}</p>
   </div>
 }
-
 export function Federation(){
   const {s,send}=useApp()
   const done=s.stage===5
@@ -53,7 +30,7 @@ export function Federation(){
       <section className="card graph network">
         <div className="cardTitle"><h2>Network topology</h2><span className="count">{s.online.length} / 3 online</span></div>
         <Diagram/>
-        <p>Choose a bank to disconnect or reconnect it. Lines represent model traffic only.</p>
+        <p>Use the bank controls to disconnect or reconnect a client. Lines represent model traffic only.</p>
       </section>
       <section className="card panel">
         <div className="row spread"><h2>Round {s.round}</h2><span className="tag">{s.failed?'Aborted':steps[s.stage]}</span></div>
