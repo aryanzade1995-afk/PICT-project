@@ -1,0 +1,43 @@
+{
+  "dataset": "Fictional proxy — no dataset rows used",
+  "placeholder": true,
+  "protocol": "Illustrative UI values only. Neither model training nor an attack was run.",
+  "fixedFpr": 0.01,
+  "isolated": {
+    "recall": 0.48,
+    "auc": 0.73
+  },
+  "scenarios": [
+    {
+      "epsilon": 0.5,
+      "recall": 0.52,
+      "auc": 0.75,
+      "attackAuc": 0.51
+    },
+    {
+      "epsilon": 1,
+      "recall": 0.57,
+      "auc": 0.77,
+      "attackAuc": 0.53
+    },
+    {
+      "epsilon": 2,
+      "recall": 0.63,
+      "auc": 0.8,
+      "attackAuc": 0.56
+    },
+    {
+      "epsilon": 4,
+      "recall": 0.68,
+      "auc": 0.82,
+      "attackAuc": 0.61
+    },
+    {
+      "epsilon": 8,
+      "recall": 0.71,
+      "auc": 0.84,
+      "attackAuc": 0.69
+    }
+  ],
+  "experiment": null
+}

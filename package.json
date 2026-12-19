@@ -10,8 +10,12 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.mjs",
-    "test:browser": "node tests/browser.mjs"
+    "test": "node --test tests/*.test.mjs tests/*.test.ts",
+    "test:browser": "node tests/jury-browser.ts",
+    "typecheck": "tsc --noEmit",
+    "compress": "node scripts/compress.ts",
+    "standalone": "node scripts/standalone.ts",
+    "test:a11y": "node tests/accessibility.ts"
   },
   "dependencies": {
     "lucide-react": "1.37.0",

@@ -37,7 +37,7 @@ export class Points extends Object3D {constructor(geometry:BufferGeometry,materi
 export class AmbientLight extends Object3D {constructor(color:number|string,intensity?:number)}
 export class DirectionalLight extends Object3D {constructor(color:number|string,intensity?:number)}
 export class PointLight extends Object3D {constructor(color:number|string,intensity?:number,distance?:number,decay?:number)}
-export class GridHelper extends Object3D {constructor(size:number,divisions:number,center:number,grid:number)}
+export class GridHelper extends Object3D {constructor(size:number,divisions:number,center:number|string,grid:number|string)}
 export class WebGLRenderer {
   constructor(options?:{canvas?:HTMLCanvasElement;antialias?:boolean;alpha?:boolean;powerPreference?:string})
   domElement:HTMLCanvasElement;setPixelRatio(ratio:number):void;setSize(w:number,h:number,style?:boolean):void

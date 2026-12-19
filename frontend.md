@@ -1,5 +1,7 @@
 # Accord frontend implementation plan
 
+**Current jury-site milestone:** see [design/brief.md](design/brief.md), [research/notes.md](research/notes.md), [docs/decisions.md](docs/decisions.md), and [README.md](README.md). The plan below describes the earlier analyst-dashboard milestone retained in source/history. The current site uses Home, Demo and Data & sources, with source-validated JSON and placeholder metrics.
+
 **PICT TechFiesta · FT-07** · Read [project.md](project.md) for the problem, research and evaluation protocol. This milestone ends with a local, browser-only application. No training service, live bank connection, payment actions or credential collection.
 
 ## First walkthrough

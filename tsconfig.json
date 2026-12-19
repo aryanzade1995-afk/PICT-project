@@ -9,8 +9,18 @@
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "types": ["vite/client"],
-    "skipLibCheck": true
+    "types": [
+      "vite/client"
+    ],
+    "skipLibCheck": true,
+    "noUncheckedIndexedAccess": true,
+    "resolveJsonModule": true
   },
-  "include": ["src"]
+  "include": [
+    "src/main.tsx",
+    "src/jury/**/*.ts",
+    "src/jury/**/*.tsx",
+    "src/data/**/*.ts",
+    "src/vendor/**/*.d.ts"
+  ]
 }
