@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MuleTrace — Investigation Console</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23263331'/><g fill='none' stroke='%239bc8bd' stroke-width='2.4' stroke-linecap='round'><circle cx='8' cy='23' r='2.6'/><path d='M10.4 21.4 14.6 17.2'/><path d='M18.2 13.8 21.4 10.6'/></g><circle cx='16.4' cy='15.4' r='1.9' fill='%239bc8bd'/><circle cx='24' cy='9' r='3.4' fill='%239bc8bd'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="stylesheet" href="/assets/freeze-report.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.9/dist/vis-network.min.js"></script>
+</head>
+<body>
+
+<div class="loading" id="loading">
+  <div class="spin"></div>
+  <p>Building the transaction graph and scoring accounts…</p>
+</div>
+
+<div class="shell">
+
+  <!-- ---------- top bar ---------- -->
+  <div class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="6" cy="24" r="2.6"/>
+          <path d="M8.6 22.2 13.4 17.4"/>
+          <circle cx="15.5" cy="15.5" r="1.9" fill="currentColor" stroke="none"/>
+          <path d="M17.2 13.8 21.9 9.1"/>
+          <circle cx="25" cy="7" r="3.2" fill="currentColor" stroke="none"/>
+          <circle cx="25" cy="7" r="5.8" stroke-width="1.3" opacity=".45"/>
+        </svg>
+      </span>
+      <span>MuleTrace<small>INVESTIGATION CONSOLE</small></span>
+    </a>
+
+    <span class="spacer"></span>
+
+    <div class="topbar-right">
+      <div class="search">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#63736f" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input id="search-input" placeholder="Txn ID or VPA…" autocomplete="off">
+        <button class="go" id="search-go" title="Trace">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+      <span class="chip" id="dataset-badge" title="Your session's dataset — every session gets its own">—</span>
+      <button class="icon-btn" id="btn-rescan" title="Generate a new dataset for this session">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>
+      </button>
+      <div class="avatar">AZ</div>
+    </div>
+  </div>
+
+  <!-- ---------- page head ---------- -->
+  <div class="pagehead">
+    <div class="crumbs">
+      <span class="dim">Fraud desk</span>
+      <span class="sep">›</span>
+      <span id="crumb-chain">—</span>
+    </div>
+    <span class="spacer"></span>
+    <button class="btn" id="btn-next">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+      Next chain
+    </button>
+    <button class="btn" id="btn-dismiss" title="Record as a false positive">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      Dismiss
+    </button>
+    <button class="btn btn-primary" id="btn-freeze">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.5 7l15 10M19.5 7l-15 10"/></svg>
+      Raise freeze request
+    </button>
+  </div>
+
+  <!-- ---------- end-node banner ---------- -->
+  <div class="card endnode" id="endnode">
+    <svg class="endnode-wave" viewBox="0 0 900 90" preserveAspectRatio="none">
+      <path d="M0 62 C120 24 200 78 320 50 S520 8 640 44 S820 78 900 40" fill="none" stroke="rgba(79,143,134,.38)" stroke-width="1"/>
+      <path d="M0 70 C120 34 200 86 320 58 S520 18 640 52 S820 86 900 48" fill="none" stroke="rgba(155,200,189,.24)" stroke-width="1"/>
+      <path d="M0 54 C120 16 200 70 320 42 S520 0 640 36 S820 70 900 32" fill="none" stroke="rgba(155,200,189,.14)" stroke-width="1"/>
+    </svg>
+    <div class="endnode-id">
+      <div class="node-badge" id="endnode-badge">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="10.5" width="16" height="10" rx="2.2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>
+        </svg>
+      </div>
+      <div>
+        <h2 id="endnode-vpa">—</h2>
+        <div class="sub" id="endnode-sub">Select a chain to trace</div>
+        <div class="endnode-chips" id="endnode-chips"></div>
+      </div>
+    </div>
+    <span class="spacer"></span>
+    <div class="endnode-actions">
+      <span class="chip blue" id="endnode-verdict">awaiting trace</span>
+      <span class="link" id="endnode-entry"></span>
+    </div>
+  </div>
+
+  <!-- ---------- stats ---------- -->
+  <div class="stats" id="stats"></div>
+
+  <!-- ---------- graph + timeline ---------- -->
+  <div class="split">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3>Money trail</h3>
+          <div class="sub" id="graph-sub">victim → mules → end node, ordered in time</div>
+        </div>
+        <span class="spacer"></span>
+        <button class="pill-btn" id="btn-fit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          Fit
+        </button>
+      </div>
+      <div id="graph"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:#bf5f66"></i> Victim</span>
+        <span><i class="dot" style="background:#c99a4e"></i> Mule hop</span>
+        <span><i class="dot" style="background:#9bc8bd"></i> End node — funds still here</span>
+        <span><i class="dot" style="background:#63736f"></i> Cash-out — unrecoverable</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3>Hop ledger</h3>
+          <div class="sub">every hop with the numbers that admitted it</div>
+        </div>
+      </div>
+      <div class="timeline" id="timeline"><div class="empty">No trace loaded.</div></div>
+    </div>
+  </div>
+
+  <!-- ---------- active chains ---------- -->
+  <div id="view-chains">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3>Active chains</h3>
+          <div class="sub" id="chains-sub">ranked by recovery priority — highest value still sitting still</div>
+        </div>
+        <span class="spacer"></span>
+        <button class="pill-btn" data-band="" id="f-all">All</button>
+        <button class="pill-btn" data-band="critical">Critical</button>
+        <button class="pill-btn" data-band="high">High</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Entry txn</th><th>Victim</th><th>End node</th><th>Hops</th>
+            <th>At end node</th><th>Elapsed</th><th>Priority</th><th>Status</th>
+          </tr></thead>
+          <tbody id="chains-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+
+</div>
+
+<!-- ---------- freeze request report ---------- -->
+<div class="fr-overlay" id="fr-overlay" role="dialog" aria-modal="true" aria-labelledby="fr-title" hidden>
+  <div class="fr-panel">
+    <div class="fr-head">
+      <span class="fr-head-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="10.5" width="16" height="10" rx="2.2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>
+        </svg>
+      </span>
+      <div>
+        <h3 class="fr-title" id="fr-title">Freeze Request — Fraud Intervention Report</h3>
+        <div class="fr-meta" id="fr-meta"></div>
+      </div>
+      <span class="spacer"></span>
+      <div class="fr-head-right">
+        <span class="chip" id="fr-risk">—</span>
+        <button class="fr-close" id="fr-close" aria-label="Close report">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="fr-body" id="fr-body"></div>
+
+    <div class="fr-foot">
+      <div class="fr-foot-note" id="fr-foot-note">
+        Submitting logs this chain as confirmed fraud and queues the request for bank action.
+      </div>
+      <span class="spacer"></span>
+      <button class="btn" id="fr-cancel">Cancel</button>
+      <button class="btn btn-primary" id="fr-submit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+        Submit Freeze Request
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/app.js"></script>
+</body>
+</html>

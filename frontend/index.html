@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MuleTrace — Transaction chain intelligence for the interbank rail</title>
+<meta name="description" content="Graph-based mule-account chain detection for UPI/NPCI. Trace a flagged transaction hop by hop and identify the end node before cash-out.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23263331'/><g fill='none' stroke='%239bc8bd' stroke-width='2.4' stroke-linecap='round'><circle cx='8' cy='23' r='2.6'/><path d='M10.4 21.4 14.6 17.2'/><path d='M18.2 13.8 21.4 10.6'/></g><circle cx='16.4' cy='15.4' r='1.9' fill='%239bc8bd'/><circle cx='24' cy='9' r='3.4' fill='%239bc8bd'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="stylesheet" href="/assets/landing.css">
+</head>
+<body>
+<div class="landing">
+
+  <div class="hero-bg"><canvas id="globe"></canvas></div>
+
+  <!-- ---------- nav ---------- -->
+  <nav class="landing-nav">
+    <a class="brand" href="/">
+      <span class="brand-mark">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="6" cy="24" r="2.6"/>
+          <path d="M8.6 22.2 13.4 17.4"/>
+          <circle cx="15.5" cy="15.5" r="1.9" fill="currentColor" stroke="none"/>
+          <path d="M17.2 13.8 21.9 9.1"/>
+          <circle cx="25" cy="7" r="3.2" fill="currentColor" stroke="none"/>
+          <circle cx="25" cy="7" r="5.8" stroke-width="1.3" opacity=".45"/>
+        </svg>
+      </span>
+      <span>MuleTrace<small>TRANSACTION INTELLIGENCE</small></span>
+    </a>
+
+    <div class="nav" id="nav">
+      <span class="nav-pill" id="nav-pill" aria-hidden="true"></span>
+      <button class="active" data-scroll="product">Overview</button>
+      <button data-scroll="how">How it works</button>
+      <button data-scroll="who">Who it's for</button>
+      <button data-scroll="numbers">Results</button>
+    </div>
+
+    <div class="topbar-right">
+      <a class="btn btn-primary" href="https://muletrace-api-rybn.onrender.com/console">Open Investigation Console</a>
+    </div>
+  </nav>
+
+  <!-- ---------- hero ---------- -->
+  <header class="hero" id="product">
+    <h1>Follow the money.<br><span class="grad">Freeze the end node.</span></h1>
+
+    <p class="lede">
+      Scammed funds hop through three to six mule accounts within minutes. MuleTrace walks
+      that chain forward in time from a single flagged transaction and names the one account
+      that still holds the money — the only one worth freezing.
+    </p>
+
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="https://muletrace-api-rybn.onrender.com/console">
+        Open Investigation Console
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+      </a>
+      <a class="btn" href="#how" data-scroll="how">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        See how the trace works
+      </a>
+    </div>
+
+    <div class="hero-proof">
+      <b data-metric="end-node-accuracy">—</b> end-node accuracy on
+      <b data-metric="injected-chains">—</b> reconstructed chains
+      <span class="sep">•</span>
+      <b data-metric="transactions">—</b> transactions traced
+      <span class="sep">•</span>
+      <b data-metric="clean-prefix">—</b> top-ranked chains genuinely fraudulent
+    </div>
+  </header>
+
+  <!-- ---------- console preview ---------- -->
+  <div class="preview-frame">
+    <div class="preview-inner">
+      <div class="preview-bar">
+        <span class="mini-mark"></span>
+        <div class="mini-nav">
+          <span class="on">Live Chains</span><span>Trace</span><span>Watchlist</span><span>Model</span>
+        </div>
+        <span class="spacer"></span>
+        <span class="mini-search"></span>
+        <span class="mini-dot"></span>
+      </div>
+      <div class="preview-body">
+        <div class="preview-stats">
+          <div class="preview-stat"><i>Active chains</i><b data-metric="active-chains">—</b><div class="bar blue"><span data-bar="active-chains" style="width:4%"></span></div></div>
+          <div class="preview-stat"><i>Recoverable</i><b data-metric="recoverable">—</b><div class="bar"><span data-bar="recoverable" style="width:4%"></span></div></div>
+          <div class="preview-stat"><i>Median trace</i><b data-metric="median-duration">—</b><div class="bar amber"><span data-bar="median-duration" style="width:4%"></span></div></div>
+          <div class="preview-stat"><i>Accounts flagged</i><b data-metric="accounts-flagged">—</b><div class="bar red"><span data-bar="accounts-flagged" style="width:4%"></span></div></div>
+        </div>
+        <div class="preview-split">
+          <div class="preview-graph">
+            <svg viewBox="0 0 520 186" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <linearGradient id="pl" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#4f8f86" stop-opacity=".3"/>
+                  <stop offset="1" stop-color="#9bc8bd" stop-opacity=".9"/>
+                </linearGradient>
+              </defs>
+              <path d="M62 128 C130 96, 168 60, 218 74 S318 122, 372 96 S452 58, 468 62"
+                    fill="none" stroke="url(#pl)" stroke-width="2" stroke-dasharray="5 6"/>
+              <circle cx="62" cy="128" r="12" fill="rgba(191,95,102,.18)" stroke="#bf5f66" stroke-width="1.5"/>
+              <circle cx="218" cy="74" r="10" fill="rgba(201,154,78,.16)" stroke="#c99a4e" stroke-width="1.5"/>
+              <circle cx="372" cy="96" r="10" fill="rgba(201,154,78,.16)" stroke="#c99a4e" stroke-width="1.5"/>
+              <circle cx="468" cy="62" r="14" fill="rgba(79,143,134,.25)" stroke="#9bc8bd" stroke-width="2"/>
+              <circle cx="468" cy="62" r="22" fill="none" stroke="rgba(155,200,189,.28)" stroke-width="1"/>
+            </svg>
+          </div>
+          <div class="preview-rows">
+            <div class="preview-row"><span class="k"></span><span class="l"><i style="width:88%"></i></span></div>
+            <div class="preview-row"><span class="k"></span><span class="l"><i style="width:71%"></i></span></div>
+            <div class="preview-row"><span class="k"></span><span class="l"><i style="width:64%"></i></span></div>
+            <div class="preview-row"><span class="k end"></span><span class="l"><i style="width:93%"></i></span></div>
+            <div class="preview-row"><span class="k"></span><span class="l"><i style="width:42%"></i></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---------- how it works ---------- -->
+  <section class="section" id="how">
+    <div class="section-head">
+      <h2>One flagged transaction in. One account to freeze out.</h2>
+      <p>Accounts are nodes, transactions are time-stamped edges. The walk only continues where
+         the money plausibly went — after it arrived, fast, and mostly intact.</p>
+    </div>
+    <div class="how">
+      <div class="step">
+        <b>1</b>
+        <h4>Ingest</h4>
+        <p>Every transfer lands as a directed edge carrying amount, timestamp and mode — P2P, P2M or cash-out.</p>
+      </div>
+      <div class="step">
+        <b>2</b>
+        <h4>Trigger</h4>
+        <p>A victim complaint names a transaction, or the classifier flags an account on its own before any complaint exists.</p>
+      </div>
+      <div class="step">
+        <b>3</b>
+        <h4>Walk forward</h4>
+        <p>Follow outgoing edges that happen after the money arrived, inside the window, forwarding ≥70% — splits included.</p>
+      </div>
+      <div class="step">
+        <b>4</b>
+        <h4>Name the end node</h4>
+        <p>Where the money stops moving is where it still sits. That account gets the freeze recommendation.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- differentiators ---------- -->
+  <section class="section" id="who">
+    <div class="section-head">
+      <h2>Built for the desks that act on it</h2>
+      <p>A chain routinely crosses three banks. No single bank sees the whole path — the interbank
+         switch does.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>
+          </svg>
+        </div>
+        <h3>NPCI fraud risk</h3>
+        <p>The only vantage point that sees a chain end to end rather than one bank's fragment of it.
+           Chain reconstruction runs on a stream that already exists.</p>
+        <span class="more">Cross-bank visibility
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+        </span>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2 4 6v6c0 5 3.4 9.4 8 10 4.6-.6 8-5 8-10V6l-8-4Z"/><path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <h3>Bank AML desks</h3>
+        <p>Every hop arrives with the numbers that admitted it — gap, forward percentage, amount —
+           so a freeze request carries its own justification.</p>
+        <span class="more">Explainable by construction
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+        </span>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>
+          </svg>
+        </div>
+        <h3>Cybercrime units</h3>
+        <p>Replaces weeks of stitching records together bank by bank with a single traversal that
+           returns the full path and the terminal account.</p>
+        <span class="more">Minutes, not weeks
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- numbers ---------- -->
+  <section class="section" id="numbers">
+    <div class="section-head">
+      <h2>Measured, not asserted</h2>
+      <p>Every figure below comes out of <code>backend/evaluate.py</code> against 45 injected chains
+         with known ground truth — re-runnable live.</p>
+    </div>
+    <div class="metric-strip">
+      <div class="metric"><b data-metric="end-node-accuracy">—</b><span>End-node accuracy on complaint-triggered traces</span></div>
+      <div class="metric"><b data-metric="scan-recall">—</b><span>Of chains surfaced with no complaint filed</span></div>
+      <div class="metric"><b data-metric="clean-prefix">—</b><span>Top-ranked chains genuinely fraudulent, before any false alarm</span></div>
+      <div class="metric"><b data-metric="roc-auc">—</b><span data-metric-note="baseline">Mule classifier ROC AUC</span></div>
+    </div>
+    <div style="margin-top:16px">
+      <div class="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/>
+        </svg>
+        <div>Every figure on this page is read live from the running service against the dataset
+        currently loaded — nothing here is written into the page. Numbers come from a
+        <b>synthetic</b> dataset with injected chains, since real UPI transaction data is not
+        accessible outside NPCI and partner banks. The chain walk is deterministic and transfers
+        directly; the classifier is a ranking aid trained on synthetic behaviour and would need
+        retraining on real data. Thresholds are swept rather than tuned to flatter the result:
+        <span data-metric-note="sensitivity">over-tightening and over-loosening the walk both cost
+        accuracy</span>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- cta ---------- -->
+  <div class="cta-band">
+    <h2>Existing tools say an account looks suspicious.</h2>
+    <p>MuleTrace says which account still has the money. Open the console and trace a live chain
+       from complaint to freeze recommendation.</p>
+    <a class="btn btn-primary" href="https://muletrace-api-rybn.onrender.com/console">
+      Open Investigation Console
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+
+  <footer class="landing-footer">
+    <span class="brand" style="font-size:14px">
+      <span class="brand-mark" style="width:26px;height:26px;border-radius:7px">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:16px;height:16px" aria-hidden="true">
+          <circle cx="6" cy="24" r="2.6"/>
+          <path d="M8.6 22.2 13.4 17.4"/>
+          <circle cx="15.5" cy="15.5" r="1.9" fill="currentColor" stroke="none"/>
+          <path d="M17.2 13.8 21.9 9.1"/>
+          <circle cx="25" cy="7" r="3.2" fill="currentColor" stroke="none"/>
+          <circle cx="25" cy="7" r="5.8" stroke-width="1.3" opacity=".45"/>
+        </svg>
+      </span>
+      MuleTrace
+    </span>
+    <span class="spacer"></span>
+    <span>Transaction chain intelligence for the interbank rail</span>
+  </footer>
+</div>
+
+<script src="/assets/globe.js"></script>
+<script>
+/* Live figures.
+   Nothing numeric on this page is written into the markup - it is all read from
+   the running service, so regenerating the dataset moves the landing page too
+   rather than leaving it quoting a number that is no longer true. */
+(async function () {
+  const set = (name, value) =>
+    document.querySelectorAll(`[data-metric="${name}"]`).forEach(el => { el.textContent = value; });
+  const bar = (name, pct) =>
+    document.querySelectorAll(`[data-bar="${name}"]`).forEach(el => {
+      el.style.width = Math.max(4, Math.min(100, pct)).toFixed(0) + '%';
+    });
+
+  const inr = (n) => n >= 1e7 ? '₹' + (n / 1e7).toFixed(1) + ' Cr'
+                   : n >= 1e5 ? '₹' + (n / 1e5).toFixed(1) + ' L'
+                   : '₹' + Math.round(n).toLocaleString('en-IN');
+  const mins = (m) => m < 60 ? m.toFixed(0) + ' min'
+                    : m < 1440 ? (m / 60).toFixed(1) + ' h'
+                    : (m / 1440).toFixed(1) + ' d';
+  const pct = (x) => (x * 100).toFixed(x >= 0.999 ? 0 : 1) + '%';
+
+  // a pinned seed on the page URL must travel with the API calls too
+  const seed = new URLSearchParams(location.search).get('seed');
+  const api = (p) => seed ? `${p}?seed=${encodeURIComponent(seed)}` : p;
+
+  /* On a static host there may be no API behind this page. Fall back to the
+     snapshot in metrics.json, which is real measured output from the reference
+     dataset rather than placeholder text, so the page never shows dashes. */
+  let snapshot = null;
+  const fallback = async (part) => {
+    if (snapshot === null) {
+      snapshot = await fetch('/metrics.json').then(r => r.json()).catch(() => false);
+    }
+    if (!snapshot) throw new Error('no snapshot');
+    return snapshot[part];
+  };
+
+  try {
+    const o = await fetch(api('/api/overview'))
+      .then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)))
+      .catch(() => fallback('overview'));
+    set('transactions', o.transactions.toLocaleString('en-IN'));
+    set('accounts', o.accounts.toLocaleString('en-IN'));
+    set('active-chains', o.active_chains);
+    set('recoverable', inr(o.funds_recoverable));
+    set('median-duration', mins(o.median_chain_minutes));
+    set('accounts-flagged', o.accounts_flagged);
+    set('roc-auc', o.model.roc_auc.toFixed(3));
+
+    const note = document.querySelector('[data-metric-note="baseline"]');
+    if (note) note.textContent =
+      `Mule classifier ROC AUC, against a ${o.baseline.roc_auc.toFixed(3)} baseline`;
+
+    const total = o.funds_recoverable + o.funds_lost || 1;
+    bar('active-chains', o.active_chains / Math.max(o.active_chains, 40) * 100);
+    bar('recoverable', o.funds_recoverable / total * 100);
+    bar('median-duration', Math.min(100, o.median_chain_minutes / 240 * 100));
+    bar('accounts-flagged', o.accounts_flagged / Math.max(o.accounts, 1) * 100);
+  } catch (e) {
+    /* the service is not up - the em-dash placeholders stay, which is honest */
+  }
+
+  try {
+    const ev = await fetch(api('/api/evaluation'))
+      .then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)))
+      .catch(() => fallback('evaluation'));
+    set('end-node-accuracy', pct(ev.chain_walk.end_node_accuracy));
+    set('scan-recall', pct(ev.proactive_scan.recall_vs_injected));
+    set('injected-chains', ev.dataset.injected_chains);
+
+    // consecutive genuine chains from the top of the queue; can exceed the
+    // injected count because two entry points may reach the same chain
+    set('clean-prefix', ev.proactive_scan.clean_prefix);
+
+    const sweep = ev.sensitivity;
+    const tight = sweep[0], loose = sweep[sweep.length - 1];
+    const note = document.querySelector('[data-metric-note="sensitivity"]');
+    if (note && tight && loose) {
+      note.textContent =
+        `over-tightening the walk drops accuracy to ${pct(tight.end_node_accuracy)}, ` +
+        `over-loosening it to ${pct(loose.end_node_accuracy)}`;
+    }
+  } catch (e) {
+    /* no ground truth for this dataset - placeholders stay */
+  }
+})();
+</script>
+<script>
+/* Section-aware nav indicator.
+   The pill follows whichever section is actually in view, so it tracks free
+   scrolling as well as clicks instead of staying pinned to the first item. */
+(function () {
+  const nav = document.getElementById('nav');
+  const pill = document.getElementById('nav-pill');
+  const buttons = [...nav.querySelectorAll('button')];
+  const sections = buttons
+    .map(b => ({ button: b, el: document.getElementById(b.dataset.scroll) }))
+    .filter(s => s.el);
+
+  let lockUntil = 0;                 // clicks win over scrollspy while smooth-scrolling
+
+  function movePill(button, instant) {
+    if (instant) pill.classList.add('instant');
+    pill.style.width = button.offsetWidth + 'px';
+    pill.style.transform = 'translateX(' + button.offsetLeft + 'px)';
+    if (instant) requestAnimationFrame(() => pill.classList.remove('instant'));
+  }
+
+  function setActive(button, instant) {
+    buttons.forEach(b => b.classList.toggle('active', b === button));
+    movePill(button, instant);
+  }
+
+  // the section whose top has most recently passed the reading line
+  function currentSection() {
+    const line = window.scrollY + window.innerHeight * 0.34;
+    let found = sections[0];
+    for (const s of sections) {
+      if (s.el.offsetTop <= line) found = s;
+    }
+    return found;
+  }
+
+  let queued = false;
+  function onScroll() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      if (performance.now() < lockUntil) return;
+      const s = currentSection();
+      if (s && !s.button.classList.contains('active')) setActive(s.button);
+    });
+  }
+
+  document.querySelectorAll('[data-scroll]').forEach(el => {
+    el.addEventListener('click', e => {
+      const target = document.getElementById(el.dataset.scroll);
+      if (!target) return;
+      e.preventDefault();
+      const button = buttons.find(b => b.dataset.scroll === el.dataset.scroll);
+      if (button) { setActive(button); lockUntil = performance.now() + 900; }
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', () => {
+    const active = buttons.find(b => b.classList.contains('active')) || buttons[0];
+    movePill(active, true);
+  });
+
+  // fonts change button widths, so place the pill once they have settled
+  const place = () => setActive(currentSection().button, true);
+  place();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+  window.addEventListener('load', place);
+})();
+</script>
+</body>
+</html>

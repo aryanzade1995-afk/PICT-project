@@ -1,8 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+
+# Data artifacts
+data/*.csv
+data/*.json
+*.pkl
+
+# Node
 node_modules/
-dist/
-.qa/
-.env*
-*.log
-*.csv
-*.parquet
+
+# Editors / OS
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db
+data/*.jsonl
+.pytest_cache/
+data/feedback/
+
+# Local Netlify folder
+.netlify
+data/users.json
+data/users.tmp
+.env
+
+# Claude Code local config
+.claude/
